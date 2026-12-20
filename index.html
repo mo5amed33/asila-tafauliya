@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الأسئلة التفاعلية — 100 سؤال</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f4f1fb;color:#1c1430}
+header{background:#26136e;color:#fff;padding:18px 16px 14px;text-align:center}
+header h1{margin:0;font-size:22px}header p{margin:6px 0 0;opacity:.85;font-size:13px}
+main{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+.stats{display:flex;gap:8px;margin-bottom:12px}
+.stat{flex:1;background:#fff;border-radius:14px;padding:10px;text-align:center;box-shadow:0 1px 4px rgba(38,19,110,.08)}
+.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:#6b6480}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:1.5px solid #d9d2f2;background:#fff;color:#26136e;border-radius:999px;padding:7px 13px;font-size:13.5px;cursor:pointer;font-family:inherit}
+.chip.on{background:#26136e;color:#fff;border-color:#26136e}
+.label{font-size:12.5px;color:#6b6480;margin:12px 2px 0}
+details.filters{background:#fff;border-radius:14px;padding:4px 14px;box-shadow:0 1px 4px rgba(38,19,110,.08)}
+details.filters summary{cursor:pointer;font-weight:700;color:#26136e;padding:11px 0;font-size:15px;list-style:none}
+details.filters summary::-webkit-details-marker{display:none}
+details.filters summary::after{content:" ▾"}
+details.filters[open] summary::after{content:" ▴"}
+.card{background:#fff;border-radius:18px;padding:18px 16px;box-shadow:0 2px 10px rgba(38,19,110,.10);margin-top:14px}
+.meta{display:flex;justify-content:space-between;font-size:12.5px;color:#6b6480;margin-bottom:8px}
+.bar{height:8px;background:#e9e4f8;border-radius:99px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:#7c5cff;border-radius:99px;transition:width .3s}
+.q{font-size:18.5px;line-height:1.75;font-weight:700;margin:0 0 16px}
+.opt{display:block;width:100%;text-align:right;background:#faf9ff;border:1.5px solid #ddd6f5;border-radius:13px;padding:13px 14px;margin:8px 0;font-size:16px;line-height:1.6;cursor:pointer;font-family:inherit;color:#1c1430}
+.opt:active{transform:scale(.99)}
+.opt .k{display:inline-block;background:#26136e;color:#fff;border-radius:8px;width:26px;height:26px;line-height:26px;text-align:center;font-size:13px;margin-left:8px;vertical-align:middle}
+.opt.ok{background:#e7f8ec;border-color:#2ea85c}.opt.ok .k{background:#2ea85c}
+.opt.bad{background:#fdecec;border-color:#d64545}.opt.bad .k{background:#d64545}
+.opt.dim{opacity:.55}
+.feedback{border-radius:13px;padding:12px 14px;margin-top:12px;font-size:15.5px;line-height:1.7;display:none}
+.feedback.ok{background:#e7f8ec;color:#146c36}.feedback.bad{background:#fdecec;color:#8f1d1d}
+.btn{display:block;width:100%;border:0;border-radius:13px;padding:14px;font-size:16.5px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:12px;background:#26136e;color:#fff}
+.btn.alt{background:#fff;color:#26136e;border:1.5px solid #d9d2f2}
+.btn.green{background:#2ea85c}.btn.amber{background:#e8930c}
+.half{display:flex;gap:8px}.half .btn{flex:1}
+.nav{display:flex;gap:8px;margin-top:12px}.nav .btn{flex:1;margin-top:0}
+.small{font-size:12.5px;color:#6b6480;text-align:center;margin-top:16px;line-height:1.8}
+.end{text-align:center}.end .big{font-size:44px;font-weight:800;color:#26136e;margin:10px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>الأسئلة التفاعلية</h1><p>100 سؤال بالإجابات — اختبر نفسك واحفظ غلطاتك</p></header>
+<main>
+<div class="stats">
+<div class="stat"><b id="stOk">0</b><span>أتقنتها ✅</span></div>
+<div class="stat"><b id="stBad">0</b><span>غلطاتي ❌</span></div>
+<div class="stat"><b id="stLeft">100</b><span>لسه ما جاوبتهاش</span></div>
+</div>
+<details class="filters"><summary>القسم والنوع والطريقة</summary>
+<div class="label">القسم</div>
+<div class="row" id="secs"></div>
+<div class="label">النوع والطريقة</div>
+<div class="row" id="types"></div>
+<div class="row" id="modes"></div>
+</details>
+<div class="card" id="card"></div>
+<button class="btn alt" id="shareBtn">📤 شارك مع صحابك</button>
+<p class="small">تقدمك بيتحفظ على جهازك تلقائيًا.<br>عشان تبعتها لصحابك بنفس الطريقة: ابعت ملف الصفحة ده نفسه في واتساب، وكل واحد يفتحه من موبايله وهيشتغل من غير نت.</p>
+<button class="btn alt" id="resetBtn">تصفير تقدمي والبدء من الأول</button>
+</main>
+<script>
+const DATA=[
+{"id":1,"s":"pop","q":"تحتل مصر بين دول العالم من حيث حجم السكان المرتبة:","o":["العاشرة","السادسة عشرة","الثانية عشرة","العشرين"],"a":1},
+{"id":2,"s":"pop","q":"تعتبر مصر ثالث دولة أفريقية في عدد السكان بعد:","o":["نيجيريا وإثيوبيا","جنوب أفريقيا والكونغو","نيجيريا والجزائر","إثيوبيا والسودان"],"a":0},
+{"id":3,"s":"pop","q":"الأبعاد الرئيسية للمشكلة السكانية في مصر هي:","o":["ارتفاع الأسعار، والبطالة، والتضخم","الهجرة الخارجية، والهجرة الداخلية، والتحضر","التلوث، والعشوائيات، وازدحام المرور","النمو السكاني السريع، والتوزيع الجغرافي غير المتوازن، وانخفاض مستوى الخصائص السكانية"],"a":3},
+{"id":4,"s":"pop","q":"نمو السكان محصلة تفاعل ثلاثة عوامل رئيسية هي:","o":["المواليد والزواج والطلاق","الوفيات والهجرة الداخلية والتعليم","المواليد والوفيات والهجرة الخارجية","الخصوبة والدخل والتعليم"],"a":2},
+{"id":5,"s":"pop","q":"تنشأ المشكلة السكانية في أي دولة في أغلب الأحيان عندما:","o":["تزيد معدلات التنمية عن معدلات النمو السكاني","تعجز الزيادة في معدلات التنمية الاقتصادية والاجتماعية عن ملاحقة الزيادة في معدلات النمو السكاني","تنخفض معدلات المواليد عن معدلات الوفيات","تتوقف الهجرة الخارجية تمامًا"],"a":1},
+{"id":6,"s":"pop","q":"بدأت الهجرة الخارجية في مصر بشكل ملحوظ نسبيًا:","o":["في بداية السبعينات وخاصة بعد حرب أكتوبر 1973","في بداية الخمسينات","في منتصف الثمانينات","في بداية الألفية الثالثة"],"a":0},
+{"id":7,"s":"pop","q":"من أسباب ارتفاع معدلات المواليد في مصر:","o":["ارتفاع المستوى التعليمي للمرأة","ارتفاع تكلفة تنشئة الطفل","انخفاض معدلات وفيات الأطفال الرضع","الزواج المبكر بين الإناث"],"a":3},
+{"id":8,"s":"pop","q":"يؤدي ارتفاع معدلات وفيات الأطفال الرضع إلى:","o":["انخفاض عدد المواليد","ارتفاع متوسط العمر عند الميلاد","اتجاه الأسرة إلى إنجاب عدد أكبر من الأطفال لعدم الاطمئنان إلى بقائهم","تأخير سن الزواج"],"a":2},
+{"id":9,"s":"pop","q":"تقدر المساحة المأهولة بالسكان في مصر بحوالي:","o":["25٪ من جملة المساحة","7.8٪ من جملة المساحة","50٪ من جملة المساحة","15٪ من جملة المساحة"],"a":1},
+{"id":10,"s":"pop","q":"معدل الإعالة السكاني يقيس:","o":["نسبة السكان في غير سن العمل (أقل من 15 وأكبر من 64 سنة) إلى السكان في سن العمل (15-64 سنة)","نسبة العاملين إلى العاطلين","نسبة الأطفال إلى كبار السن","نسبة الإناث إلى الذكور"],"a":0},
+{"id":11,"s":"pop","q":"تبلغ حصة مصر الثابتة من المياه:","o":["100 مليار متر مكعب","35 مليار متر مكعب","75 مليار متر مكعب","55.5 مليار متر مكعب"],"a":3},
+{"id":12,"s":"pop","q":"طبقًا للمؤشرات الدولية تعاني الدولة من الفقر المائي إذا انخفض نصيب الفرد من المياه عن:","o":["500 متر مكعب","2000 متر مكعب","1000 متر مكعب","100 متر مكعب"],"a":2},
+{"id":13,"s":"pop","q":"أصبحت مصر مستوردة لحوالي:","o":["20٪ من احتياجاتها الغذائية","80٪ من احتياجاتها الغذائية","40٪ من احتياجاتها الغذائية","10٪ من احتياجاتها الغذائية"],"a":1},
+{"id":14,"s":"pop","q":"يمكن أن يصل حجم سكان مصر المتوقع عام 2050 إلى:","o":["ما يزيد على 140 مليون نسمة","حوالي 90 مليون نسمة","حوالي 110 ملايين نسمة","ما يزيد على 200 مليون نسمة"],"a":0},
+{"id":15,"s":"pop","q":"يجب أن يصل معدل النمو الاقتصادي المستهدف إلى:","o":["نصف معدل النمو السكاني","مثل معدل النمو السكاني","عشرة أمثال معدل النمو السكاني","ثلاثة أمثال معدل النمو السكاني على الأقل"],"a":3},
+{"id":16,"s":"pop","q":"الهبة الديموجرافية (الفرصة الاقتصادية) تتحقق نتيجة:","o":["ارتفاع معدلات المواليد","زيادة نسبة الأطفال في المجتمع","انخفاض معدلات الخصوبة لعدة عقود بما يؤدي إلى تناقص نسبة الأطفال إلى السكان في سن العمل وتناقص معدلات الإعالة","زيادة الهجرة من الريف إلى الحضر"],"a":2},
+{"id":17,"s":"pop","q":"المادة التي تلزم الدولة بتنفيذ برنامج سكاني في دستور 2014 هي المادة رقم:","o":["53","41","64","19"],"a":1},
+{"id":18,"s":"pop","q":"الصحة الإنجابية وفق برنامج عمل المؤتمر الدولي للسكان والتنمية هي:","o":["رفاه الفرد بدنيًا وعقليًا واجتماعيًا في جميع الأمور المتعلقة بالجهاز التناسلي ووظائفه وليست مجرد السلامة من المرض","استخدام وسائل تنظيم الأسرة فقط","رعاية المرأة أثناء الحمل فقط","علاج العقم فقط"],"a":0},
+{"id":19,"s":"pop","q":"أهم المحددات المباشرة للتغير في معدلات الخصوبة في مصر هو:","o":["الرضاعة","الإجهاض المتعمد","سن الزواج","تنظيم الأسرة"],"a":3},
+{"id":20,"s":"pop","q":"تم الإجماع العالمي على أن تنظيم الأسرة حق من حقوق الإنسان في المؤتمر الدولي للسكان والتنمية الذي عقد في:","o":["نيويورك عام 2000","جنيف عام 1990","القاهرة عام 1994","بكين عام 1995"],"a":2},
+{"id":21,"s":"tol","q":"السماحة في لغة العرب هي:","o":["الشدة والقسوة","السهولة واللين","التخويف والتهديد","الستر والإخفاء"],"a":1},
+{"id":22,"s":"tol","q":"يحتفل العالم باليوم الدولي للتسامح يوم:","o":["16 نوفمبر","21 سبتمبر","4 فبراير","21 مايو"],"a":0},
+{"id":23,"s":"tol","q":"دعت الجمعية العامة للأمم المتحدة إلى اليوم الدولي للتسامح سنة:","o":["1945م","2001م","2010م","1996م"],"a":3},
+{"id":24,"s":"tol","q":"أعلنت الأمم المتحدة سنة الأمم المتحدة للتسامح عام:","o":["1948م","2001م","1995م","2019م"],"a":2},
+{"id":25,"s":"tol","q":"جائزة تعزيز روح التسامح واللاعنف تحمل اسم:","o":["روجيه جارودي","مادانجيت سينغ","نيلسون مانديلا","المهاتما غاندي"],"a":1},
+{"id":26,"s":"tol","q":"العلاقة بين الشح والبخل:","o":["الشح أبلغ في المنع من البخل","البخل أبلغ في المنع من الشح","هما بمعنى واحد تمامًا","الشح صفة محمودة"],"a":0},
+{"id":27,"s":"tol","q":"الفرق بين الحوار والجدال:","o":["الحوار منازعة ومغالبة، والجدال مراجعة لبيان الحجة","لا فرق بينهما","الحوار لا يكون إلا بين أهل دين واحد","الحوار مراجعة في الكلام لبيان الحجة، والجدال مفاوضة على سبيل المنازعة والمغالبة"],"a":3},
+{"id":28,"s":"tol","q":"من فوائد الحوار:","o":["التمسك بالأفكار الخاطئة","إثارة العصبية","توليد أفكار جديدة وتقارب الثقافات","احتكار الحقيقة"],"a":2},
+{"id":29,"s":"tol","q":"الإرهاب في الاستخدام السياسي هو:","o":["الشدة أو القسوة التي تستهدف النفس أو الآخر قصدًا لذاته","إحداث القتل أو الأذى أو التدمير في المجتمع بغير قصد أحد بعينه كوسيلة ضغط بالتخويف ضد الإدارة الحاكمة","الحكم بجحود الآخر لدين القائم بالتكفير","ستر الذنب بالكفارة"],"a":1},
+{"id":30,"s":"tol","q":"المقاصد التي لم تخل من رعايتها ملة ولا شريعة هي حفظ:","o":["الدين والنفس والعقل والنسل والمال","الدين والوطن والمال فقط","النفس والعقل فقط","الأخلاق والسلام والوطن فقط"],"a":0},
+{"id":31,"s":"tol","q":"من المقاصد التي تدعو الحاجة اليوم لإضافتها إلى مقاصد الأديان:","o":["حفظ المال فقط","التكفير والعزلة","احتكار الحقيقة الدينية","حسن الخلق والسلام الاجتماعي ووحدة الوطن وسلامته"],"a":3},
+{"id":32,"s":"tol","q":"اليوم العالمي للتنوع الثقافي من أجل الحوار والتنمية يوافق:","o":["16 نوفمبر","10 ديسمبر","21 مايو","4 فبراير"],"a":2},
+{"id":33,"s":"tol","q":"قررت الجمعية العامة للأمم المتحدة الاحتفال باليوم العالمي للتنوع الثقافي بسبب:","o":["أحداث الحادي عشر من سبتمبر","تدمير طالبان لتمثالي بوذا في وادي باميان بأفغانستان","توقيع وثيقة الأخوة الإنسانية","إنشاء منظمة الأمم المتحدة"],"a":1},
+{"id":34,"s":"tol","q":"اليوم العالمي للأخوة الإنسانية يوافق:","o":["4 فبراير","21 سبتمبر","16 نوفمبر","21 مايو"],"a":0},
+{"id":35,"s":"tol","q":"تنص المادة (64) من الدستور المصري الصادر 2014 على أن:","o":["التعليم حق لكل مواطن","الثقافة حق لكل مواطن","الحياة الآمنة حق لكل إنسان","حرية الاعتقاد مطلقة"],"a":3},
+{"id":36,"s":"cor","q":"يقصد بالشفافية:","o":["الالتزام بالقيم وأخلاقيات العمل فقط","سرية المعلومات داخل المؤسسات","الوضوح التام في اتخاذ القرارات وعلنية الإجراءات بحيث تكون كل المعلومات متاحة للمراقبة والمساءلة","إساءة استعمال الوظيفة العامة"],"a":2},
+{"id":37,"s":"cor","q":"يقصد بالنزاهة:","o":["الوضوح التام في اتخاذ القرارات","الالتزام بالقيم والمبادئ الأساسية وأخلاقيات العمل كالصدق والأمانة والإخلاص","علنية الإجراءات والأهداف","إخفاء المعلومات عن المواطنين"],"a":1},
+{"id":38,"s":"cor","q":"تعرف منظمة الشفافية الدولية الفساد بأنه:","o":["سوء استخدام الشخص للمنصب العام لتحقيق مصلحة خاصة ذاتية لنفسه أو جماعته","الالتزام بالقيم والمبادئ","الإفصاح عن المعلومات","تقديم الخدمة العامة دون مقابل"],"a":0},
+{"id":39,"s":"cor","q":"يقع مقر منظمة الشفافية الدولية في:","o":["باريس","جنيف","لندن","برلين"],"a":3},
+{"id":40,"s":"cor","q":"يتنوع الفساد إلى أشكال هي:","o":["مالي فقط","إداري وديني","مالي وإداري وسياسي","اجتماعي وثقافي فقط"],"a":2},
+{"id":41,"s":"cor","q":"من أسباب الفساد المالي:","o":["ارتفاع الأجور","انخفاض الأجور وتقدير المرتبات بطريقة غير علمية","وجود نظم عادلة للحوافز والمكافآت","تطبيق الشفافية"],"a":1},
+{"id":42,"s":"cor","q":"الرشوة هي:","o":["طلب أو أخذ أو قبول وعد أو عطية من موظف عام للقيام بعمل من أعمال وظيفته أو الامتناع عنه","عبث الموظف بما اؤتمن عليه من مال عام","إخفاء المصدر غير المشروع للأموال","تفضيل طرف على آخر في التعيينات"],"a":0},
+{"id":43,"s":"cor","q":"الوسيط في جريمة الرشوة يعتبر:","o":["شاهدًا فقط","غير مسئول جنائيًا","مجنيًا عليه","شريكًا في الجريمة"],"a":3},
+{"id":44,"s":"cor","q":"يعاقب المشرع المصري على اختلاس الأموال العامة بـ:","o":["الغرامة فقط","الإنذار","السجن المشدد","الخصم من الراتب فقط"],"a":2},
+{"id":45,"s":"cor","q":"الكسب غير المشروع هو:","o":["طلب الموظف عطية مقابل عمل من أعمال وظيفته","استغلال الموظف بعض الثغرات التشريعية لزيادة ممتلكاته بشكل لا يتناسب مع دخله","تفضيل الأقارب في التعيين","تهريب الأموال إلى الخارج فقط"],"a":1},
+{"id":46,"s":"cor","q":"يكون الفساد سياسيًا عندما:","o":["تكون دوافعه وأهدافه سياسية لتحقيق مصلحة خاصة لمجموعة أو حزب معين","يقع من موظف في القطاع الخاص","يتعلق بالانحرافات المالية فقط","يرتكب خارج حدود الدولة"],"a":0},
+{"id":47,"s":"cor","q":"من الأجهزة الرقابية لمكافحة الفساد في مصر:","o":["الهيئة العامة للأرصاد الجوية","الهيئة العامة للاستعلامات","المجلس الأعلى للثقافة","هيئة الرقابة الإدارية"],"a":3},
+{"id":48,"s":"cor","q":"أول محاولة لتحديد معايير دولية مشتركة للتعويض عن أضرار الفساد هي:","o":["اتفاقية الأمم المتحدة لعام 2003","الإعلان العالمي لحقوق الإنسان 1948","اتفاقية مجلس أوروبا لعام 1999","ميثاق الأمم المتحدة 1945"],"a":2},
+{"id":49,"s":"cor","q":"لا يمنع سقوط الدعوى الجنائية بالوفاة من الحكم برد الإثراء غير المشروع خلال:","o":["ستة أشهر من تاريخ الوفاة","سنتين من تاريخ الوفاة","خمس سنوات من تاريخ الوفاة","سنة واحدة من تاريخ الوفاة"],"a":1},
+{"id":50,"s":"cor","q":"يؤدي الفساد في العقود إلى:","o":["بطلان العقود المشوبة به وبطلان شروط التحكيم الموجودة بالعقد، وللمحكمة أن تقضي بالبطلان من تلقاء نفسها","صحة العقد مع التعويض فقط","بطلان العقد بشرط طلب الطرفين معًا","عدم التأثير على العقد"],"a":0},
+{"id":51,"s":"pop","q":"معدل المواليد هو عدد المواليد لكل 1000 من السكان.","o":["صح","خطأ"],"a":0},
+{"id":52,"s":"pop","q":"معدل الزيادة الطبيعية هو مجموع المواليد والوفيات لكل 1000 من السكان.","o":["صح","خطأ"],"a":1},
+{"id":53,"s":"pop","q":"الكثافة السكانية هي عدد السكان لكل كيلومتر مربع من مساحة الدولة.","o":["صح","خطأ"],"a":0},
+{"id":54,"s":"pop","q":"تتسم الهجرة الخارجية في مصر في أغلب الأحيان بأنها هجرة دائمة.","o":["صح","خطأ"],"a":1},
+{"id":55,"s":"pop","q":"ارتفاع المستوى التعليمي للمرأة من أسباب ارتفاع معدلات المواليد.","o":["صح","خطأ"],"a":1},
+{"id":56,"s":"pop","q":"الزواج المبكر بين الإناث من أسباب ارتفاع معدلات المواليد في مصر.","o":["صح","خطأ"],"a":0},
+{"id":57,"s":"pop","q":"اتساع قاعدة الهرم السكاني يعني ارتفاع نسبة كبار السن.","o":["صح","خطأ"],"a":1},
+{"id":58,"s":"pop","q":"تقدر المساحة المأهولة بالسكان في مصر بحوالي 7.8٪ من جملة المساحة.","o":["صح","خطأ"],"a":0},
+{"id":59,"s":"pop","q":"تبلغ حصة مصر الثابتة من مياه النيل 55.5 مليار متر مكعب.","o":["صح","خطأ"],"a":0},
+{"id":60,"s":"pop","q":"تعاني الدولة من الفقر المائي إذا انخفض نصيب الفرد من المياه عن 2000 متر مكعب سنويًا.","o":["صح","خطأ"],"a":1},
+{"id":61,"s":"pop","q":"تبنى الرؤية المستقبلية لمواجهة الزيادة السكانية على محورين هما السياسات السكانية والسياسات التنموية.","o":["صح","خطأ"],"a":0},
+{"id":62,"s":"pop","q":"يكفي أن يتساوى معدل النمو الاقتصادي مع معدل النمو السكاني لتحقيق التنمية.","o":["صح","خطأ"],"a":1},
+{"id":63,"s":"pop","q":"تلزم المادة (41) من دستور 2014 الدولة بتنفيذ برنامج سكاني.","o":["صح","خطأ"],"a":0},
+{"id":64,"s":"pop","q":"الصحة الإنجابية هي مجرد السلامة من المرض أو الإعاقة في الجهاز التناسلي.","o":["صح","خطأ"],"a":1},
+{"id":65,"s":"pop","q":"زواج الأطفال هو الزواج الذي يكون فيه عمر أحد الطرفين أو كليهما دون 18 عامًا.","o":["صح","خطأ"],"a":0},
+{"id":66,"s":"pop","q":"عقد المؤتمر الدولي للسكان والتنمية في القاهرة عام 1994.","o":["صح","خطأ"],"a":0},
+{"id":67,"s":"pop","q":"يكفي الانتظار ستة أشهر بعد الولادة الأخيرة قبل الحمل التالي.","o":["صح","خطأ"],"a":1},
+{"id":68,"s":"pop","q":"اللولب الرحمي والكبسولات تحت الجلد من وسائل تنظيم الأسرة طويلة المفعول.","o":["صح","خطأ"],"a":0},
+{"id":69,"s":"tol","q":"السماحة في تعامل الناس هي حسن المعاملة وترك المشاحة أو التضييق في المطالبة.","o":["صح","خطأ"],"a":0},
+{"id":70,"s":"tol","q":"تمنح جائزة اليونسكو للتسامح واللاعنف كل خمس سنوات.","o":["صح","خطأ"],"a":1},
+{"id":71,"s":"tol","q":"الدين في لغة العرب اسم لجميع ما يتدين به أي يخضع له ويسلم به.","o":["صح","خطأ"],"a":0},
+{"id":72,"s":"tol","q":"أصل الأدب في اللغة الجدال.","o":["صح","خطأ"],"a":1},
+{"id":73,"s":"tol","q":"الآخر في لغة العرب هو الغير.","o":["صح","خطأ"],"a":0},
+{"id":74,"s":"tol","q":"العنف في اللغة يطلق على السهولة واللين.","o":["صح","خطأ"],"a":1},
+{"id":75,"s":"tol","q":"عبّر الشاطبي في الضروريات الخمس عن النسل بالعرض.","o":["صح","خطأ"],"a":0},
+{"id":76,"s":"tol","q":"وقّعت وثيقة الأخوة الإنسانية في القاهرة.","o":["صح","خطأ"],"a":1},
+{"id":77,"s":"tol","q":"أول من تكلم عن حوار الحضارات هو المفكر الفرنسي روجيه جارودي.","o":["صح","خطأ"],"a":0},
+{"id":78,"s":"tol","q":"قائل بيت «إنما الأمم الأخلاق ما بقيت» هو أبو العلاء المعري.","o":["صح","خطأ"],"a":1},
+{"id":79,"s":"tol","q":"البخل أبلغ في المنع من الشح.","o":["صح","خطأ"],"a":1},
+{"id":80,"s":"tol","q":"يحتفل العالم باليوم الدولي للتسامح يوم 16 نوفمبر.","o":["صح","خطأ"],"a":0},
+{"id":81,"s":"tol","q":"الحوار مفاوضة على سبيل المنازعة والمغالبة.","o":["صح","خطأ"],"a":1},
+{"id":82,"s":"tol","q":"من فوائد الحوار توليد أفكار جديدة.","o":["صح","خطأ"],"a":0},
+{"id":83,"s":"tol","q":"الضروريات الخمس هي حفظ الدين والنفس والعقل والنسل والمال.","o":["صح","خطأ"],"a":0},
+{"id":84,"s":"tol","q":"تنص المادة (64) من دستور 2014 على أن حرية الاعتقاد مقيدة.","o":["صح","خطأ"],"a":1},
+{"id":85,"s":"tol","q":"يوافق اليوم العالمي للتنوع الثقافي من أجل الحوار والتنمية 21 مايو.","o":["صح","خطأ"],"a":0},
+{"id":86,"s":"tol","q":"اليوم العالمي للأخوة الإنسانية يوافق 16 نوفمبر.","o":["صح","خطأ"],"a":1},
+{"id":87,"s":"cor","q":"من العناصر الأساسية للشفافية العلانية والوضوح والمكاشفة والإفصاح.","o":["صح","خطأ"],"a":0},
+{"id":88,"s":"cor","q":"الشفافية تتعلق بقيم أخلاقية ومعنوية، والنزاهة تتعلق بنظم وإجراءات عملية.","o":["صح","خطأ"],"a":1},
+{"id":89,"s":"cor","q":"يهدف التعريف الواسع للفساد إلى مكافحة الفساد في القطاع الخاص أيضًا.","o":["صح","خطأ"],"a":0},
+{"id":90,"s":"cor","q":"المرتشي هو صاحب المصلحة الذي يقدم العطية للموظف العام.","o":["صح","خطأ"],"a":1},
+{"id":91,"s":"cor","q":"اختلاس الأموال العامة هو عبث الموظف بما اؤتمن عليه من مال عام بحكم وظيفته.","o":["صح","خطأ"],"a":0},
+{"id":92,"s":"cor","q":"تهدف جريمة غسل الأموال إلى الإفصاح عن مصادر الثروة.","o":["صح","خطأ"],"a":1},
+{"id":93,"s":"cor","q":"المحسوبية هي تنفيذ أعمال لصالح جهة أو فرد ينتمي لحزب أو عائلة أو منطقة معينة دون أن يكون له الحق في ذلك.","o":["صح","خطأ"],"a":0},
+{"id":94,"s":"cor","q":"الواسطة هي التزام الموظف بأصول العمل والكفاءة في أداء عمله.","o":["صح","خطأ"],"a":1},
+{"id":95,"s":"cor","q":"حماية المبلغين والشهود والخبراء من التدابير المهمة لمكافحة الفساد.","o":["صح","خطأ"],"a":0},
+{"id":96,"s":"cor","q":"يقع مقر منظمة الشفافية الدولية في جنيف.","o":["صح","خطأ"],"a":1},
+{"id":97,"s":"cor","q":"الوسيط في جريمة الرشوة لا يعتبر شريكًا في الجريمة.","o":["صح","خطأ"],"a":1},
+{"id":98,"s":"cor","q":"يعاقب المشرع المصري على اختلاس الأموال العامة بالسجن المشدد.","o":["صح","خطأ"],"a":0},
+{"id":99,"s":"cor","q":"العقود المشوبة بالفساد صحيحة ولا يجوز إبطالها.","o":["صح","خطأ"],"a":1},
+{"id":100,"s":"cor","q":"لا يمنع سقوط الدعوى الجنائية بالوفاة من الحكم برد الإثراء غير المشروع خلال سنتين من تاريخ الوفاة.","o":["صح","خطأ"],"a":0}
+]
+;
+const SECS={all:"الكل (100)",pop:"السكان والتنمية (38)",tol:"التسامح والحوار (33)",cor:"الشفافية ومكافحة الفساد (29)"};
+const SECNAME={pop:"السكان والتنمية",tol:"التسامح والحوار",cor:"الشفافية ومكافحة الفساد"};
+const KEYS=["أ","ب","ج","د"];
+let sec="all",type="all",mode="test",mistakesOnly=false,shuffle=false;
+let queue=[],pos=0,answered=false,chosen=-1,sessionOk=0,sessionTotal=0,flashShown=false;
+let prog={};try{prog=JSON.parse(localStorage.getItem("asila-v1")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("asila-v1",JSON.stringify(prog))}catch(e){}}
+function saveState(){try{localStorage.setItem("asila-state-v1",JSON.stringify({sec,type,mode,mistakesOnly,shuffle,pos,ids:queue.map(q=>q.id),sessionOk,sessionTotal,answered,chosen}))}catch(e){}}
+function stats(){
+ let ok=0,bad=0;DATA.forEach(q=>{if(prog[q.id]==="ok")ok++;else if(prog[q.id]==="bad")bad++});
+ document.getElementById("stOk").textContent=ok;
+ document.getElementById("stBad").textContent=bad;
+ document.getElementById("stLeft").textContent=100-ok-bad;
+}
+function chips(el,items,cur,fn){
+ el.innerHTML="";items.forEach(([v,t])=>{const b=document.createElement("button");b.className="chip"+(cur===v?" on":"");b.textContent=t;b.onclick=()=>fn(v);el.appendChild(b)});
+}
+function renderChips(){
+ chips(document.getElementById("secs"),Object.entries(SECS),sec,v=>{sec=v;start()});
+ chips(document.getElementById("types"),[["all","كل الأنواع"],["mcq","اختيار من متعدد"],["tf","صح وخطأ"]],type,v=>{type=v;start()});
+ const m=document.getElementById("modes");m.innerHTML="";
+ [["test","📝 وضع الاختبار"],["flash","🃏 وضع الحفظ"]].forEach(([v,t])=>{const b=document.createElement("button");b.className="chip"+(mode===v?" on":"");b.textContent=t;b.onclick=()=>{mode=v;start()};m.appendChild(b)});
+ const s=document.createElement("button");s.className="chip"+(shuffle?" on":"");s.textContent="🔀 خلط الأسئلة";s.onclick=()=>{shuffle=!shuffle;start()};m.appendChild(s);
+ const k=document.createElement("button");k.className="chip"+(mistakesOnly?" on":"");k.textContent="❌ غلطاتي بس";k.onclick=()=>{mistakesOnly=!mistakesOnly;start()};m.appendChild(k);
+}
+function filtered(){
+ let list=DATA.filter(q=>(sec==="all"||q.s===sec)&&(type==="all"||(type==="tf")==(q.o.length===2))&&(!mistakesOnly||prog[q.id]==="bad"));
+ if(shuffle)list=list.slice().sort(()=>Math.random()-.5);
+ return list;
+}
+function start(){renderChips();queue=filtered();pos=0;sessionOk=0;sessionTotal=0;answered=false;chosen=-1;show();stats();saveState()}
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function show(){
+ const card=document.getElementById("card");flashShown=false;
+ if(!queue.length){card.innerHTML='<p class="q" style="text-align:center">'+(mistakesOnly?"🎉 مفيش غلطات هنا، برافو!":"مفيش أسئلة في الاختيار ده")+"</p>";return}
+ if(pos>=queue.length){
+  card.innerHTML='<div class="end"><p class="q">خلصت الجولة دي 🎉</p><div class="big">'+sessionOk+" / "+sessionTotal+'</div><p>نتيجتك في الجولة دي</p></div>'
+  +'<button class="btn" onclick="start()">🔁 جولة جديدة</button>'
+  +'<button class="btn alt" onclick="mistakesOnly=true;start()">❌ راجع غلطاتي بس</button>';
+  return;
+ }
+ const q=queue[pos];
+ let h='<div class="meta"><span>سؤال '+q.id+" • "+SECNAME[q.s]+"</span><span>"+(pos+1)+" / "+queue.length+"</span></div>";
+ h+='<div class="bar"><i style="width:'+(pos/queue.length*100)+'%"></i></div>';
+ h+='<p class="q">'+esc(q.q)+"</p>";
+ if(mode==="test"){
+  q.o.forEach((o,i)=>{h+='<button class="opt" id="opt'+i+'" onclick="answer('+i+')"><span class="k">'+KEYS[i]+"</span>"+esc(o)+"</button>"});
+  h+='<div class="feedback" id="fb"></div>';
+ }else{
+  h+='<div class="feedback ok" id="fb"></div>';
+  h+='<button class="btn" id="showBtn" onclick="reveal()">👀 اظهر الإجابة</button>';
+  h+='<div class="half hidden" id="grade"><button class="btn green" onclick="grade(true)">✅ عرفتها</button><button class="btn amber" onclick="grade(false)">🔁 لسه بحفظها</button></div>';
+ }
+ h+='<div class="nav"><button class="btn alt" onclick="prev()" '+(pos===0?"disabled style=opacity:.4":"")+'>➡️ اللي قبله</button>';
+ h+='<button class="btn" id="nextBtn" onclick="next()">اللي بعده ⬅️</button></div>';
+ card.innerHTML=h;
+}
+function answer(i){
+ if(answered)return;answered=true;chosen=i;
+ const q=queue[pos],good=i===q.a;sessionTotal++;if(good)sessionOk++;
+ prog[q.id]=good?"ok":"bad";save();stats();
+ q.o.forEach((o,j)=>{const el=document.getElementById("opt"+j);
+  if(j===q.a)el.classList.add("ok");else if(j===i)el.classList.add("bad");else el.classList.add("dim")});
+ const fb=document.getElementById("fb");fb.style.display="block";
+ fb.className="feedback "+(good?"ok":"bad");
+ fb.innerHTML=good?"✅ <b>صح، برافو!</b>":"❌ <b>غلط.</b> الإجابة الصح: <b>"+KEYS[q.a]+" ) "+esc(q.o[q.a])+"</b>";saveState();
+}
+function reveal(){
+ const q=queue[pos];flashShown=true;
+ const fb=document.getElementById("fb");fb.style.display="block";
+ fb.innerHTML="الإجابة: <b>"+KEYS[q.a]+" ) "+esc(q.o[q.a])+"</b>";
+ document.getElementById("showBtn").classList.add("hidden");
+ document.getElementById("grade").classList.remove("hidden");
+}
+function grade(known){
+ const q=queue[pos];sessionTotal++;if(known)sessionOk++;
+ prog[q.id]=known?"ok":"bad";save();stats();next();
+}
+function next(){pos++;answered=false;chosen=-1;show();saveState()}
+function prev(){if(pos>0){pos--;answered=false;chosen=-1;show();saveState()}}
+document.addEventListener("keydown",e=>{
+ if(mode==="test"&&["1","2","3","4"].includes(e.key)){const i=+e.key-1;if(queue[pos]&&i<queue[pos].o.length)answer(i)}
+ if(e.key==="Enter"&&answered)next();
+});
+document.getElementById("resetBtn").onclick=()=>{if(confirm("متأكد؟ هيتمسح تقدمك كله.")){prog={};save();try{localStorage.removeItem("asila-state-v1")}catch(e){}start()}};
+document.getElementById("shareBtn").onclick=async()=>{
+ const text="الأسئلة التفاعلية — 100 سؤال بالإجابات، اختبر نفسك واحفظ غلطاتك";
+ if(navigator.share){try{await navigator.share({title:document.title,text:text,url:location.href})}catch(e){}}
+ else{try{await navigator.clipboard.writeText(text+" "+location.href);alert("اتنسخ الرابط، الصقه لصحابك")}catch(e){alert("ابعت ملف الصفحة ده نفسه لصحابك في واتساب")}}
+};
+(function init(){
+ let st=null;try{st=JSON.parse(localStorage.getItem("asila-state-v1")||"null")}catch(e){}
+ if(st&&st.ids&&st.ids.length){
+  sec=st.sec;type=st.type;mode=st.mode;mistakesOnly=st.mistakesOnly;shuffle=st.shuffle;
+  queue=st.ids.map(id=>DATA.find(q=>q.id===id)).filter(Boolean);
+  pos=Math.min(st.pos||0,queue.length);sessionOk=st.sessionOk||0;sessionTotal=st.sessionTotal||0;
+  answered=!!st.answered;chosen=(st.chosen==null?-1:st.chosen);
+  renderChips();show();stats();
+  if(answered&&chosen>=0&&mode==="test"&&pos<queue.length){
+   const q=queue[pos],good=chosen===q.a;
+   q.o.forEach((o,j)=>{const el=document.getElementById("opt"+j);if(!el)return;
+    if(j===q.a)el.classList.add("ok");else if(j===chosen)el.classList.add("bad");else el.classList.add("dim")});
+   const fb=document.getElementById("fb");if(fb){fb.style.display="block";fb.className="feedback "+(good?"ok":"bad");
+    fb.innerHTML=good?"✅ <b>صح، برافو!</b>":"❌ <b>غلط.</b> الإجابة الصح: <b>"+KEYS[q.a]+" ) "+esc(q.o[q.a])+"</b>"}
+  }
+ }else start();
+})();
+</script>
+</body>
+</html>
